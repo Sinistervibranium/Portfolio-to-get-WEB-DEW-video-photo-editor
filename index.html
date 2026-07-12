@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heaven | Web Developer Portfolio</title>
+<meta name="description" content="A portfolio of edited photos and videos.">
+
+<!-- ============================================================
+     FONTS
+============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   1. RESET & TOKENS
+============================================================ */
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+:root{
+  /* -- Color tokens (celestial dusk palette) -- */
+  --heaven-indigo:   #0B0F26;   /* base night sky */
+  --heaven-indigo-2: #141A3A;   /* card / panel bg */
+  --halo-gold:       #E8B94A;   /* primary accent */
+  --halo-gold-soft:  #F4E4C1;   /* soft glow / display text */
+  --cloud-white:     #FBF8F2;   /* light text */
+  --pale-halo-blue:  #C9D6FF;   /* secondary text / lines */
+  --shadow-violet:   #3A2E5C;   /* depth / gradient partner */
+
+  /* -- Type -- */
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+body{
+  background:var(--heaven-indigo);
+  color:var(--cloud-white);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+a{color:inherit;text-decoration:none;}
+img,video{display:block;max-width:100%;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+
+::selection{background:var(--halo-gold);color:var(--heaven-indigo);}
+
+/* ============================================================
+   2. AMBIENT BACKGROUND (clouds + drifting light motes)
+============================================================ */
+.sky{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(232,185,74,0.16), transparent 60%),
+    radial-gradient(ellipse 80% 60% at 20% 100%, rgba(58,46,92,0.5), transparent 70%),
+    var(--heaven-indigo);
+}
+
+.cloud{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(60px);
+  opacity:0.35;
+  background:radial-gradient(circle, var(--pale-halo-blue), transparent 70%);
+  animation:drift 40s ease-in-out infinite;
+}
+.cloud--a{width:420px;height:420px;top:5%;left:-10%;animation-duration:50s;}
+.cloud--b{width:320px;height:320px;top:40%;right:-8%;animation-duration:38s;animation-delay:-8s;background:radial-gradient(circle, var(--halo-gold-soft), transparent 70%);opacity:0.15;}
+.cloud--c{width:500px;height:500px;bottom:-15%;left:20%;animation-duration:60s;animation-delay:-20s;}
+
+@keyframes drift{
+  0%,100%{transform:translate(0,0) scale(1);}
+  50%{transform:translate(4%,-3%) scale(1.08);}
+}
+
+.motes{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+.mote{
+  position:absolute;
+  bottom:-10px;
+  width:3px;height:3px;
+  border-radius:50%;
+  background:var(--halo-gold-soft);
+  box-shadow:0 0 6px 1px rgba(244,228,193,0.8);
+  animation:rise linear infinite;
+  opacity:0;
+}
+@keyframes rise{
+  0%{transform:translateY(0) translateX(0);opacity:0;}
+  10%{opacity:0.8;}
+  90%{opacity:0.4;}
+  100%{transform:translateY(-110vh) translateX(20px);opacity:0;}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .cloud,.mote,*{animation-duration:0.01ms !important;animation-iteration-count:1 !important;}
+}
+
+/* ============================================================
+   3. LAYOUT SHELL
+============================================================ */
+.wrap{position:relative;z-index:2;}
+section{position:relative;padding:120px 8vw;}
+@media (max-width:768px){ section{padding:80px 6vw;} }
+
+/* ============================================================
+   4. NAV
+============================================================ */
+.nav{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:22px 6vw;
+  background:linear-gradient(to bottom, rgba(11,15,38,0.9), transparent);
+  backdrop-filter:blur(2px);
+}
+.nav__mark{
+  font-family:var(--font-display);
+  font-size:1.5rem;
+  font-weight:600;
+  letter-spacing:0.06em;
+  color:var(--halo-gold-soft);
+}
+.nav__mark span{color:var(--halo-gold);}
+
+/* Approach button — the beacon */
+.approach-btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 22px;
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--heaven-indigo);
+  background:var(--halo-gold);
+  border-radius:999px;
+  isolation:isolate;
+  transition:transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow:0 0 0 0 rgba(232,185,74,0.5);
+}
+.approach-btn:hover{transform:translateY(-2px);}
+.approach-btn::before,
+.approach-btn::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:999px;
+  border:1px solid var(--halo-gold);
+  z-index:-1;
+  animation:ring 2.6s ease-out infinite;
+  opacity:0;
+}
+.approach-btn::after{animation-delay:1.3s;}
+@keyframes ring{
+  0%{transform:scale(1);opacity:0.55;}
+  100%{transform:scale(1.7);opacity:0;}
+}
+.approach-btn__dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--heaven-indigo);
+}
+
+/* ============================================================
+   5. HERO — the gate of light
+============================================================ */
+.hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding-top:0;
+}
+.hero__halo{
+  position:absolute;
+  top:50%;left:50%;
+  width:640px;height:640px;
+  transform:translate(-50%,-55%);
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(232,185,74,0.35) 0%, rgba(232,185,74,0.08) 45%, transparent 70%);
+  filter:blur(4px);
+  z-index:-1;
+  animation:pulse-halo 6s ease-in-out infinite;
+}
+@keyframes pulse-halo{
+  0%,100%{opacity:0.7;transform:translate(-50%,-55%) scale(1);}
+  50%{opacity:1;transform:translate(-50%,-55%) scale(1.06);}
+}
+.hero__eyebrow{
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  letter-spacing:0.3em;
+  text-transform:uppercase;
+  color:var(--pale-halo-blue);
+  margin-bottom:22px;
+}
+.hero__title{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:clamp(3rem, 9vw, 7rem);
+  line-height:1.02;
+  color:var(--cloud-white);
+  letter-spacing:0.01em;
+}
+.hero__title em{
+  font-style:italic;
+  color:var(--halo-gold-soft);
+  font-weight:500;
+}
+.hero__sub{
+  margin-top:26px;
+  max-width:560px;
+  font-size:1.05rem;
+  font-weight:300;
+  line-height:1.7;
+  color:var(--pale-halo-blue);
+}
+.hero__role{
+  margin-top:34px;
+  font-family:var(--font-mono);
+  font-size:0.8rem;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--halo-gold);
+  padding:10px 20px;
+  border:1px solid rgba(232,185,74,0.35);
+  border-radius:999px;
+}
+.hero__scroll{
+  position:absolute;
+  bottom:40px;
+  font-family:var(--font-mono);
+  font-size:0.7rem;
+  letter-spacing:0.2em;
+  color:var(--pale-halo-blue);
+  opacity:0.6;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+.hero__scroll::after{
+  content:'';
+  width:1px;height:36px;
+  background:linear-gradient(to bottom, var(--pale-halo-blue), transparent);
+  animation:scrolldown 2s ease-in-out infinite;
+}
+@keyframes scrolldown{
+  0%{transform:scaleY(0);transform-origin:top;}
+  50%{transform:scaleY(1);transform-origin:top;}
+  51%{transform-origin:bottom;}
+  100%{transform:scaleY(0);transform-origin:bottom;}
+}
+
+/* ============================================================
+   6. SECTION HEADERS (shared)
+============================================================ */
+.section-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:16px;
+  margin-bottom:56px;
+  border-bottom:1px solid rgba(201,214,255,0.15);
+  padding-bottom:24px;
+}
+.section-head__label{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  letter-spacing:0.25em;
+  text-transform:uppercase;
+  color:var(--halo-gold);
+}
+.section-head__title{
+  font-family:var(--font-display);
+  font-size:clamp(2rem,4vw,3rem);
+  font-weight:500;
+  color:var(--cloud-white);
+}
+
+/* ============================================================
+   7. GALLERY
+============================================================ */
+.filters{
+  display:flex;
+  gap:10px;
+  margin-bottom:36px;
+  flex-wrap:wrap;
+}
+.filter-btn{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  padding:8px 18px;
+  border:1px solid rgba(201,214,255,0.25);
+  border-radius:999px;
+  color:var(--pale-halo-blue);
+  transition:all 0.25s ease;
+}
+.filter-btn:hover{border-color:var(--halo-gold);color:var(--halo-gold-soft);}
+.filter-btn.is-active{
+  background:var(--halo-gold);
+  border-color:var(--halo-gold);
+  color:var(--heaven-indigo);
+}
+
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+  gap:22px;
+}
+.g-item{
+  position:relative;
+  border-radius:14px;
+  overflow:hidden;
+  aspect-ratio:4/5;
+  background:var(--heaven-indigo-2);
+  border:1px solid rgba(201,214,255,0.08);
+  cursor:pointer;
+  transition:transform 0.4s cubic-bezier(.2,.8,.2,1), border-color 0.4s ease;
+}
+.g-item:hover{transform:translateY(-6px);border-color:rgba(232,185,74,0.4);}
+.g-item img,.g-item video{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform 0.6s ease, filter 0.6s ease;
+}
+.g-item:hover img,.g-item:hover video{transform:scale(1.06);}
+.g-item__overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(11,15,38,0.92) 0%, rgba(11,15,38,0.1) 55%, transparent 100%);
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:18px;
+  opacity:0;
+  transition:opacity 0.35s ease;
+}
+.g-item:hover .g-item__overlay{opacity:1;}
+.g-item__title{
+  font-family:var(--font-display);
+  font-size:1.25rem;
+  color:var(--cloud-white);
+}
+.g-item__meta{
+  font-family:var(--font-mono);
+  font-size:0.65rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--halo-gold-soft);
+  margin-top:4px;
+}
+.g-item__play{
+  position:absolute;top:14px;right:14px;
+  width:34px;height:34px;
+  border-radius:50%;
+  background:rgba(11,15,38,0.6);
+  border:1px solid rgba(244,228,193,0.5);
+  display:flex;align-items:center;justify-content:center;
+}
+.g-item__play svg{width:12px;height:12px;fill:var(--halo-gold-soft);}
+
+/* ============================================================
+   8. ABOUT / SERVICES
+============================================================ */
+.about-grid{
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  gap:60px;
+  align-items:start;
+}
+@media (max-width:860px){ .about-grid{grid-template-columns:1fr;} }
+
+.about-text p{
+  font-weight:300;
+  line-height:1.85;
+  color:var(--pale-halo-blue);
+  font-size:1.02rem;
+  margin-bottom:18px;
+  max-width:52ch;
+}
+.about-text strong{color:var(--halo-gold-soft);font-weight:500;}
+
+.services{
+  display:flex;
+  flex-direction:column;
+}
+.service-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 0;
+  border-bottom:1px solid rgba(201,214,255,0.12);
+}
+.service-row__name{
+  font-family:var(--font-display);
+  font-size:1.4rem;
+  color:var(--cloud-white);
+}
+.service-row__tag{
+  font-family:var(--font-mono);
+  font-size:0.68rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--halo-gold);
+}
+
+/* ============================================================
+   9. CTA / CONTACT SECTION
+============================================================ */
+.cta{
+  text-align:center;
+  padding:140px 8vw;
+}
+.cta__title{
+  font-family:var(--font-display);
+  font-size:clamp(2.4rem,6vw,4.5rem);
+  color:var(--cloud-white);
+  line-height:1.1;
+  margin-bottom:20px;
+}
+.cta__title em{color:var(--halo-gold-soft);font-style:italic;}
+.cta__sub{
+  color:var(--pale-halo-blue);
+  font-weight:300;
+  margin-bottom:44px;
+  max-width:460px;
+  margin-left:auto;margin-right:auto;
+}
+.cta .approach-btn{
+  padding:16px 36px;
+  font-size:0.78rem;
+}
+
+/* ============================================================
+   10. FOOTER
+============================================================ */
+footer{
+  padding:40px 8vw 50px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px;
+  border-top:1px solid rgba(201,214,255,0.1);
+  font-family:var(--font-mono);
+  font-size:0.7rem;
+  letter-spacing:0.08em;
+  color:var(--pale-halo-blue);
+  opacity:0.7;
+}
+
+/* ============================================================
+   11. LIGHTBOX
+============================================================ */
+.lightbox{
+  position:fixed;inset:0;
+  z-index:200;
+  background:rgba(11,15,38,0.96);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:5vw;
+}
+.lightbox.is-open{display:flex;}
+.lightbox__content{
+  max-width:min(900px, 90vw);
+  max-height:85vh;
+  position:relative;
+}
+.lightbox__content img,.lightbox__content video{
+  max-width:100%;max-height:85vh;
+  border-radius:10px;
+  box-shadow:0 0 60px rgba(232,185,74,0.15);
+}
+.lightbox__close{
+  position:absolute;
+  top:-46px;right:0;
+  font-family:var(--font-mono);
+  font-size:0.75rem;
+  letter-spacing:0.1em;
+  color:var(--pale-halo-blue);
+  border:1px solid rgba(201,214,255,0.25);
+  padding:8px 16px;
+  border-radius:999px;
+}
+.lightbox__close:hover{color:var(--halo-gold-soft);border-color:var(--halo-gold);}
+
+/* ============================================================
+   12. WHATSAPP MODAL
+============================================================ */
+.wa-modal{
+  position:fixed;inset:0;
+  z-index:300;
+  background:rgba(11,15,38,0.94);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:6vw;
+}
+.wa-modal.is-open{display:flex;}
+.wa-card{
+  background:var(--heaven-indigo-2);
+  border:1px solid rgba(232,185,74,0.3);
+  border-radius:20px;
+  padding:48px 40px;
+  text-align:center;
+  max-width:400px;
+  position:relative;
+}
+.wa-card__halo{
+  width:70px;height:70px;
+  margin:0 auto 22px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(232,185,74,0.4), transparent 70%);
+  display:flex;align-items:center;justify-content:center;
+}
+.wa-card__halo svg{width:30px;height:30px;fill:var(--halo-gold-soft);}
+.wa-card__title{
+  font-family:var(--font-display);
+  font-size:1.7rem;
+  margin-bottom:10px;
+  color:var(--cloud-white);
+}
+.wa-card__sub{
+  color:var(--pale-halo-blue);
+  font-size:0.9rem;
+  font-weight:300;
+  margin-bottom:30px;
+  line-height:1.6;
+}
+.wa-card__go{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  background:var(--halo-gold);
+  color:var(--heaven-indigo);
+  font-family:var(--font-mono);
+  font-size:0.75rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  padding:13px 26px;
+  border-radius:999px;
+  transition:transform 0.2s ease;
+}
+.wa-card__go:hover{transform:translateY(-2px);}
+.wa-card__close{
+  position:absolute;top:16px;right:18px;
+  color:var(--pale-halo-blue);
+  font-size:1.1rem;
+}
+.wa-card__close:hover{color:var(--halo-gold-soft);}
+
+/* ============================================================
+   13. RESPONSIVE — MOBILE
+============================================================ */
+@media (max-width:600px){
+  .nav{padding:16px 5vw;}
+  .nav__mark{font-size:1.15rem;}
+  .approach-btn{padding:9px 16px;font-size:0.62rem;}
+  .hero__halo{width:400px;height:400px;}
+  .about-grid{gap:40px;}
+  .gallery-grid{grid-template-columns:repeat(auto-fill, minmax(150px,1fr));gap:12px;}
+  .service-row__name{font-size:1.15rem;}
+  footer{flex-direction:column;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- Ambient background layers -->
+<div class="sky">
+  <div class="cloud cloud--a"></div>
+  <div class="cloud cloud--b"></div>
+  <div class="cloud cloud--c"></div>
+</div>
+<div class="motes" id="motes"></div>
+
+<div class="wrap">
+
+  <!-- ============================================================
+       NAV
+  ============================================================ -->
+  <nav class="nav">
+    <div class="nav__mark">HEAVEN<span>.</span></div>
+    <button class="approach-btn" id="openWa">
+      <span class="approach-btn__dot"></span> I want to approach you
+    </button>
+  </nav>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section class="hero">
+    <div class="hero__halo"></div>
+    <div class="hero__eyebrow">Portfolio · Edited Photography &amp; Film</div>
+    <h1 class="hero__title">Welcome to <em>Heaven</em></h1>
+    <p class="hero__sub">A curated gate into the work I've shaped — photos and films edited frame by frame, and the code that builds the worlds they live in.</p>
+    <div class="hero__role">Web Developer &amp; Visual Editor</div>
+    <div class="hero__scroll">SCROLL</div>
+  </section>
+
+  <!-- ============================================================
+       GALLERY
+  ============================================================ -->
+  <section id="gallery">
+    <div class="section-head">
+      <div>
+        <div class="section-head__label">The Collection</div>
+        <div class="section-head__title">Photos &amp; Films</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn is-active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="photo">Photos</button>
+      <button class="filter-btn" data-filter="video">Videos</button>
+    </div>
+
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+  <!-- ============================================================
+       ABOUT / SERVICES
+  ============================================================ -->
+  <section id="about">
+    <div class="section-head">
+      <div>
+        <div class="section-head__label">Who's Behind The Gate</div>
+        <div class="section-head__title">About &amp; Services</div>
+      </div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-text">
+        <p>I build <strong>self-contained, fast, no-nonsense websites</strong> — the kind that don't need a server to breathe. Alongside development, I edit photos and videos, shaping raw footage into something that feels intentional.</p>
+        <p>This page is proof of both: a working site with <strong>zero backend</strong>, built to hold whatever I create next.</p>
+        <p>If you're a company, a creator, or just someone with an idea worth building — this is where that conversation starts.</p>
+      </div>
+
+      <div class="services">
+        <div class="service-row">
+          <div class="service-row__name">Web Development</div>
+          <div class="service-row__tag">Sites · Tools · Games</div>
+        </div>
+        <div class="service-row">
+          <div class="service-row__name">Photo Editing</div>
+          <div class="service-row__tag">Retouch · Color · Composite</div>
+        </div>
+        <div class="service-row">
+          <div class="service-row__name">Video Editing</div>
+          <div class="service-row__tag">Cut · Grade · Motion</div>
+        </div>
+        <div class="service-row">
+          <div class="service-row__name">UI / Aesthetic Design</div>
+          <div class="service-row__tag">Concept To Interface</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CTA
+  ============================================================ -->
+  <section class="cta">
+    <h2 class="cta__title">Have something worth <em>building?</em></h2>
+    <p class="cta__sub">Whether you're a company or working solo — reach out and let's talk about it.</p>
+    <button class="approach-btn" id="openWa2">
+      <span class="approach-btn__dot"></span> I want to approach you
+    </button>
+  </section>
+
+  <footer>
+    <div>© <span id="year"></span> Heaven. Built without a backend.</div>
+    <div>Designed &amp; developed independently</div>
+  </footer>
+
+</div>
+
+<!-- ============================================================
+     LIGHTBOX
+============================================================ -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox__content" id="lightboxContent">
+    <button class="lightbox__close" id="closeLightbox">CLOSE ✕</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     WHATSAPP MODAL
+============================================================ -->
+<div class="wa-modal" id="waModal">
+  <div class="wa-card">
+    <button class="wa-card__close" id="closeWa">✕</button>
+    <div class="wa-card__halo">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.36 5.07L2 22l5.06-1.33A9.94 9.94 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.7 0-3.28-.5-4.61-1.36l-.33-.2-3.05.8.82-2.98-.21-.31A7.94 7.94 0 0 1 4 12c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8zm4.4-5.6c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.92-1.18-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/></svg>
+    </div>
+    <div class="wa-card__title">Let's talk</div>
+    <div class="wa-card__sub">You'll be taken to WhatsApp to message me directly. No forms, no waiting.</div>
+    <a href="#" id="waLink" class="wa-card__go" target="_blank" rel="noopener">
+      Open WhatsApp →
+    </a>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   EDIT THIS SECTION — YOUR INFO & MEDIA
+   ================================================================
+   1. Set your WhatsApp number below (country code + number, digits
+      only — no +, no spaces, no dashes). Example for India:
+      "919876543210"
+
+   2. Add your photos & videos to the MEDIA_ITEMS array.
+      - Put your actual image/video files inside a folder named
+        "media" in the same GitHub repo as this file.
+      - "src" should point to that file, e.g. "media/photo1.jpg"
+      - For videos you can add an optional "poster" (a thumbnail
+        image shown before the video plays).
+      - "category" must be either "photo" or "video".
+================================================================ */
+
+const CONFIG = {
+  whatsappNumber: "+917981621684", // <-- put your real WhatsApp number here
+  whatsappMessage: "Hi! I saw your portfolio and I'd like to talk about a project."
+};
+
+const MEDIA_ITEMS = [
+  {
+    type: "image",
+    category: "photo",
+    src: "media/photo1.jpg",
+    title: "Golden Hour",
+    meta: "Edited · Color Grade"
+  },
+  {
+    type: "image",
+    category: "photo",
+    src: "media/photo2.jpg",
+    title: "Still Frame",
+    meta: "Edited · Retouch"
+  },
+  {
+    type: "video",
+    category: "video",
+    src: "media/video1.mp4",
+    poster: "media/video1-poster.jpg",
+    title: "Motion Study",
+    meta: "Edited · Motion Grade"
+  },
+  {
+    type: "image",
+    category: "photo",
+    src: "media/photo3.jpg",
+    title: "Composite Light",
+    meta: "Edited · Composite"
+  },
+  {
+    type: "video",
+    category: "video",
+    src: "media/video2.mp4",
+    poster: "media/video2-poster.jpg",
+    title: "Short Cut",
+    meta: "Edited · Color Grade"
+  }
+  // Add more items here — copy one of the blocks above and change the values.
+];
+
+/* ================================================================
+   DO NOT NEED TO EDIT BELOW THIS LINE
+================================================================ */
+
+// --- Build gallery ---
+const grid = document.getElementById('galleryGrid');
+
+function playIconSVG(){
+  return '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+}
+
+function renderGallery(filter){
+  grid.innerHTML = '';
+  const items = MEDIA_ITEMS.filter(i => filter === 'all' || i.category === filter);
+
+  items.forEach((item, idx) => {
+    const el = document.createElement('div');
+    el.className = 'g-item';
+    el.setAttribute('data-index', MEDIA_ITEMS.indexOf(item));
+
+    if (item.type === 'image') {
+      el.innerHTML = `
+        <img src="${item.src}" alt="${item.title}" loading="lazy">
+        <div class="g-item__overlay">
+          <div class="g-item__title">${item.title}</div>
+          <div class="g-item__meta">${item.meta || ''}</div>
+        </div>
+      `;
+    } else {
+      el.innerHTML = `
+        <video src="${item.src}" ${item.poster ? `poster="${item.poster}"` : ''} muted playsinline preload="metadata"></video>
+        <div class="g-item__play">${playIconSVG()}</div>
+        <div class="g-item__overlay">
+          <div class="g-item__title">${item.title}</div>
+          <div class="g-item__meta">${item.meta || ''}</div>
+        </div>
+      `;
+    }
+
+    el.addEventListener('click', () => openLightbox(item));
+    grid.appendChild(el);
+  });
+}
+
+renderGallery('all');
+
+// --- Filters ---
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    renderGallery(btn.getAttribute('data-filter'));
+  });
+});
+
+// --- Lightbox ---
+const lightbox = document.getElementById('lightbox');
+const lightboxContent = document.getElementById('lightboxContent');
+
+function openLightbox(item){
+  const closeBtn = '<button class="lightbox__close" id="closeLightbox">CLOSE ✕</button>';
+  if (item.type === 'image') {
+    lightboxContent.innerHTML = closeBtn + `<img src="${item.src}" alt="${item.title}">`;
+  } else {
+    lightboxContent.innerHTML = closeBtn + `<video src="${item.src}" controls autoplay playsinline></video>`;
+  }
+  lightbox.classList.add('is-open');
+  document.getElementById('closeLightbox').addEventListener('click', closeLightbox);
+}
+
+function closeLightbox(){
+  lightbox.classList.remove('is-open');
+  lightboxContent.querySelectorAll('video').forEach(v => v.pause());
+}
+
+lightbox.addEventListener('click', (e) => {
+  if (e.target === lightbox) closeLightbox();
+});
+
+// --- WhatsApp modal ---
+const waModal = document.getElementById('waModal');
+const waLink = document.getElementById('waLink');
+
+function buildWaLink(){
+  const num = CONFIG.whatsappNumber.replace(/[^0-9]/g, '');
+  const msg = encodeURIComponent(CONFIG.whatsappMessage || '');
+  return `https://wa.me/${num}?text=${msg}`;
+}
+
+function openWaModal(){
+  waLink.href = buildWaLink();
+  waModal.classList.add('is-open');
+}
+function closeWaModal(){
+  waModal.classList.remove('is-open');
+}
+
+document.getElementById('openWa').addEventListener('click', openWaModal);
+document.getElementById('openWa2').addEventListener('click', openWaModal);
+document.getElementById('closeWa').addEventListener('click', closeWaModal);
+waModal.addEventListener('click', (e) => { if (e.target === waModal) closeWaModal(); });
+
+// --- Escape key closes any open overlay ---
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeLightbox(); closeWaModal(); }
+});
+
+// --- Footer year ---
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// --- Ambient light motes ---
+const motesContainer = document.getElementById('motes');
+const MOTE_COUNT = window.innerWidth < 600 ? 10 : 20;
+for (let i = 0; i < MOTE_COUNT; i++){
+  const m = document.createElement('div');
+  m.className = 'mote';
+  m.style.left = Math.random() * 100 + 'vw';
+  m.style.animationDuration = (12 + Math.random() * 14) + 's';
+  m.style.animationDelay = (Math.random() * 20) + 's';
+  motesContainer.appendChild(m);
+}
+</script>
+</body>
+</html>
